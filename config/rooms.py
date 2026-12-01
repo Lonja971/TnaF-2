@@ -252,12 +252,6 @@ ROOMS = {
                 "y": 21,
                 "z": 3,
             },
-            "centre_light_13_old_foxy": {
-                "name": "game_centre_13_foxy",
-                "x": 158,
-                "y": 37,
-                "z": 4,
-            },
             "centre_light_13_new_bird": {
                 "name": "game_centre_13_new_bird",
                 "x": 162,
@@ -268,6 +262,12 @@ ROOMS = {
                 "name": "game_centre_13_new_fred",
                 "x": 162,
                 "y": 30,
+                "z": 4,
+            },
+            "centre_light_13_old_foxy": {
+                "name": "game_centre_13_foxy",
+                "x": 158,
+                "y": 37,
                 "z": 4,
             },
             "centre_light_13_mangle": {
@@ -1220,6 +1220,13 @@ ROOMS = {
                 "y": "bottom",
                 "z": 6,
                 "padding": {"x":6, "y":4}
+            },
+            "game_over_tip": {
+                "name": "ascii_text",
+                "x": "centre",
+                "y": "bottom",
+                "z": 7,
+                "padding": {"x": 4, "y": 12}
             },
             "camera_not_found": {
                 "name": "camera_not_found",

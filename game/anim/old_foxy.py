@@ -44,12 +44,7 @@ class OldFoxy(Anim):
 
         if self.pos == 15:
             # The mask does not fool Foxy; only hallway light can repel him.
-            if self.game_state.is_camera_open or self.game_state.is_tablet_opening_anim:
-                return
-            self.office_attack_time += dt
-            if self.office_attack_time >= 0.75:
-                self.is_attacking = True
-                self.change_pos(20)
+            self.update_office_attack(dt, attack_window=0.75)
             return
 
         if self.next_move_time is None:

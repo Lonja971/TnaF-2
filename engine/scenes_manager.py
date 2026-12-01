@@ -8,7 +8,7 @@ from scenes.events.pay6 import PayCheck6
 from scenes.events.pay7 import PayCheck7
 from scenes.custom_options import CustomOptions
 from scenes.game import GameScene
-from scenes.settings import SettingsScene
+from scenes.test import Test
 from utils.log import debug_log
 from engine.input_manager import InputManager
 from engine.save_state import SaveState
@@ -21,7 +21,7 @@ class ScenesManager:
         self.scenes = {
             "menu": MainMenu,
             "game": GameScene,
-            "settings": SettingsScene,
+            "test": Test,
             "newspaper": Newspaper,
             "nightmare": Nightmare,
             "pay5": PayCheck5,

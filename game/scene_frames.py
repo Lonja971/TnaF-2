@@ -1,5 +1,6 @@
 from config.rooms import ROOMS
 from config.sprite_registry import SPRITES
+from config.gameplay_tips import DEFAULT_GAME_OVER_TIP, GAME_OVER_TIPS
 from utils.log import debug_log
 import time
 
@@ -691,6 +692,15 @@ class GameSceneFrames:
             frames_data["delete"].append("camera_not_found")
             frames_data["update"]["game_over_text"] = {
                 "type": "static",
+            }
+            frames_data["update"]["game_over_tip"] = {
+                "type": "generated",
+                "data": {
+                    "text": GAME_OVER_TIPS.get(
+                        self.state.screamer_anima_name,
+                        DEFAULT_GAME_OVER_TIP,
+                    )
+                },
             }
         else:
             self.game_over_noice_timer += 1

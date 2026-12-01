@@ -25,6 +25,7 @@ class Anim:
         self.is_attacking = False
         self.next_move_time = None
         self.office_attack_time = 0.0
+        self.office_camera_time = 0.0
         self.mask_hold_time = 0.0
         self.phase = "idle"
 
@@ -101,6 +102,7 @@ class Anim:
         self.pos = new_pos
         self.locations.setdefault(new_pos, []).append(self.name)
         self.office_attack_time = 0.0
+        self.office_camera_time = 0.0
         self.mask_hold_time = 0.0
         self.is_attacking = False
         self.phase = self.phase_for_position(new_pos)
@@ -124,6 +126,28 @@ class Anim:
         # The harder the AI, the shorter the guard's reaction window.
         return max(0.75, 1.75 - 0.05 * (self.intelligence - 1))
 
+    def office_camera_attack_window(self):
+        # In the original game, an office animatronic could tolerate the
+        # monitor only for a night-dependent amount of time.
+        return max(1.0, 20.0 - 2.0 * self.game_state.night_num)
+
+    def update_office_attack(self, dt, attack_window=None):
+        if self.game_state.is_camera_open:
+            self.office_camera_time += dt
+            if self.office_camera_time >= self.office_camera_attack_window():
+                self.is_attacking = True
+                self.change_pos(20)
+            return
+
+        # The tablet opening/closing animation does not pause an attack while
+        # the camera itself is still down.
+        self.office_attack_time += dt
+        if self.office_attack_time >= (
+            self.office_attack_window() if attack_window is None else attack_window
+        ):
+            self.is_attacking = True
+            self.change_pos(20)
+
     def update_office(self, dt):
         if self.game_state.is_mask:
             self.mask_hold_time += dt
@@ -132,13 +156,7 @@ class Anim:
             return
 
         self.mask_hold_time = 0.0
-        if self.game_state.is_camera_open or self.game_state.is_tablet_opening_anim:
-            return
-
-        self.office_attack_time += dt
-        if self.office_attack_time >= self.office_attack_window():
-            self.is_attacking = True
-            self.change_pos(20)
+        self.update_office_attack(dt)
 
     def update_vent(self, dt):
         if not self.game_state.is_mask:
