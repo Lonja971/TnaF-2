@@ -1,5 +1,6 @@
 from config.rooms import ROOMS
 from config.sprite_registry import SPRITES
+from config.gameplay_tips import DEFAULT_GAME_OVER_TIP, GAME_OVER_TIPS
 from utils.log import debug_log
 import time
 
@@ -9,6 +10,32 @@ class GameSceneFrames:
         self.night = night
         self.last_scene = None
         self.game_over_noice_timer = 0
+
+    def puppet_camera_sprite(self):
+        puppet = self.state.animatronics["puppet"]
+        if puppet.pos != 11:
+            return None
+
+        if not puppet.is_released:
+            stage = 1
+        elif puppet.escape_progress < 0.5:
+            stage = 2
+        else:
+            stage = 3
+        return f"cam_11_puppet{stage}"
+
+    def vent_light_sprite_name(self, side):
+        vent_position = 16 if side == "left" else 17
+        base_name = f"{side}_light"
+        occupants = self.state.locations.get(vent_position, [])
+        if not occupants:
+            return base_name
+
+        occupant_sprite = f"{base_name}_{occupants[0]}"
+        office_room = f"game_office_{self.state.office_pos}"
+        if occupant_sprite in ROOMS[office_room]["sprites"]:
+            return occupant_sprite
+        return base_name
 
     def office_frames(self, curr_scene_frames, anim_state):
         fan_name = ROOMS[f"game_office_{"l" if self.state.office_pos == "l" else "r"}"]["sprites"]["office_fan_anima"]["name"]
@@ -135,25 +162,13 @@ class GameSceneFrames:
 
         if self.state.office_pos == "l":
             if self.state.light == "left":
-                if self.state.locations.get(16) and len(self.state.locations[16]) > 0:
-                    frames["sprites"][f"left_light_{self.state.locations[16][0]}"] = {
-                        "type": "static"
-                    }
-                else:
-                    frames["sprites"]["left_light"] = {
-                        "type": "static"
-                    }
+                light_sprite = self.vent_light_sprite_name("left")
+                frames["sprites"][light_sprite] = {"type": "static"}
 
         elif self.state.office_pos == "r":
             if self.state.light == "right":
-                if self.state.locations.get(17) and len(self.state.locations[17]) > 0:
-                    frames["sprites"][f"right_light_{self.state.locations[17][0]}"] = {
-                        "type": "static"
-                    }
-                else:
-                    frames["sprites"]["right_light"] = {
-                        "type": "static"
-                    }
+                light_sprite = self.vent_light_sprite_name("right")
+                frames["sprites"][light_sprite] = {"type": "static"}
 
         if 15 in self.state.locations and len(self.state.locations[15]) > 0:
             for name in self.state.locations[15]:
@@ -224,52 +239,28 @@ class GameSceneFrames:
 
         if self.state.office_pos == "l":
             if self.state.light == "left":
-                all_anims = self.state.locations.get(16, [])
-                if len(all_anims) > 0:
-                    if f"left_light_{all_anims[0]}" not in curr_sprites_frames:
-                        frames_data["update"][f"left_light_{all_anims[0]}"] = {
-                            "type": "static",
-                        }
-                else:
-                    if "left_light" not in curr_sprites_frames:
-                        frames_data["update"]["left_light"] = {
-                            "type": "static",
-                        }
-
-                    for key in list(curr_sprites_frames.keys()):
-                        if key.startswith("left_light_"):
-                            frames_data["delete"].append(key)
+                light_sprite = self.vent_light_sprite_name("left")
+                if light_sprite not in curr_sprites_frames:
+                    frames_data["update"][light_sprite] = {"type": "static"}
+                for key in curr_sprites_frames:
+                    if key.startswith("left_light") and key != light_sprite:
+                        frames_data["delete"].append(key)
             else:
-                if "left_light" in curr_sprites_frames:
-                    frames_data["delete"].append("left_light")
-
                 for key in list(curr_sprites_frames.keys()):
-                    if key.startswith("left_light_"):
+                    if key.startswith("left_light"):
                         frames_data["delete"].append(key)
 
         if self.state.office_pos == "r":
             if self.state.light == "right":
-                all_anims = self.state.locations.get(17, [])
-                if len(all_anims) > 0:
-                    if f"right_light_{all_anims[0]}" not in curr_sprites_frames:
-                        frames_data["update"][f"right_light_{all_anims[0]}"] = {
-                            "type": "static",
-                        }
-                else:
-                    if "right_light" not in curr_sprites_frames:
-                        frames_data["update"]["right_light"] = {
-                            "type": "static",
-                        }
-
-                    for key in list(curr_sprites_frames.keys()):
-                        if key.startswith("right_light_"):
-                            frames_data["delete"].append(key)
+                light_sprite = self.vent_light_sprite_name("right")
+                if light_sprite not in curr_sprites_frames:
+                    frames_data["update"][light_sprite] = {"type": "static"}
+                for key in curr_sprites_frames:
+                    if key.startswith("right_light") and key != light_sprite:
+                        frames_data["delete"].append(key)
             else:
-                if "right_light" in curr_sprites_frames:
-                    frames_data["delete"].append("right_light")
-
                 for key in list(curr_sprites_frames.keys()):
-                    if key.startswith("right_light_"):
+                    if key.startswith("right_light"):
                         frames_data["delete"].append(key)
 
         #CHECK
@@ -339,6 +330,23 @@ class GameSceneFrames:
             }
             self.state.is_removing_mask = True
 
+        if (
+            self.state.is_removing_mask
+            and "game_mask_off" not in curr_sprites_frames
+            and "game_mask_on" not in curr_sprites_frames
+        ):
+            frames_data["update"]["game_mask_off"] = {
+                "type": "animation",
+                "update_in": SPRITES[mask_name_off]["update_in"],
+                "frames_num": len(SPRITES[mask_name_off]["frames"]),
+                "mode": SPRITES[mask_name_off]["mode"],
+                "revers": SPRITES[mask_name_off].get("revers", False),
+                "data": {
+                    "curr_frame": 0,
+                    "last_update": time.time()
+                }
+            }
+
         if "game_mask_off" in curr_sprites_frames and curr_sprites_frames["game_mask_off"]["data"]["curr_frame"] == curr_sprites_frames["game_mask_off"]["frames_num"] - 1:
             frames_data["delete"].append("game_mask_off")
             self.state.is_removing_mask = False
@@ -355,19 +363,27 @@ class GameSceneFrames:
                 }
             }
 
-        if self.state.is_tablet_opening_anim and self.state.tablet_anim_dir == "close" and "game_tablet_off" not in curr_sprites_frames:
-            frames_data["update"]["game_tablet_off"] = {
-                "type": "animation",
-                "update_in": SPRITES["tablet_anima_off"]["update_in"],
-                "frames_num": len(SPRITES["tablet_anima_off"]["frames"]),
-                "mode": SPRITES["tablet_anima_off"]["mode"],
-                "data": {
-                    "curr_frame": 0,
-                    "last_update": time.time()
+        if self.state.is_tablet_opening_anim and self.state.tablet_anim_dir == "close":
+            if "game_tablet_on" in curr_sprites_frames:
+                frames_data["delete"].append("game_tablet_on")
+            if "game_tablet_off" not in curr_sprites_frames:
+                frames_data["update"]["game_tablet_off"] = {
+                    "type": "animation",
+                    "update_in": SPRITES["tablet_anima_off"]["update_in"],
+                    "frames_num": len(SPRITES["tablet_anima_off"]["frames"]),
+                    "mode": SPRITES["tablet_anima_off"]["mode"],
+                    "data": {
+                        "curr_frame": 0,
+                        "last_update": time.time()
+                    }
                 }
-            }
 
-        if "game_tablet_on" in curr_sprites_frames and curr_sprites_frames["game_tablet_on"]["data"]["curr_frame"] == curr_sprites_frames["game_tablet_on"]["frames_num"] - 1:
+        if (
+            self.state.is_tablet_opening_anim
+            and self.state.tablet_anim_dir == "open"
+            and "game_tablet_on" in curr_sprites_frames
+            and curr_sprites_frames["game_tablet_on"]["data"]["curr_frame"] == curr_sprites_frames["game_tablet_on"]["frames_num"] - 1
+        ):
             self.state.set_camera()
 
         if "game_tablet_off" in curr_sprites_frames and curr_sprites_frames["game_tablet_off"]["data"]["curr_frame"] == curr_sprites_frames["game_tablet_off"]["frames_num"] - 1:
@@ -497,6 +513,10 @@ class GameSceneFrames:
                     "type": "static"
                 }
 
+        puppet_sprite = self.puppet_camera_sprite()
+        if self.state.active_camera_num == 11 and puppet_sprite:
+            frames[puppet_sprite] = {"type": "static"}
+
 
         self.state.is_tablet_opening_anim = False
 
@@ -505,6 +525,9 @@ class GameSceneFrames:
     def update_camera_frames(self, curr_scene_frames, anim_state):
         active_cam_name = f"cam_{self.state.active_camera_num}"
         allowed = {active_cam_name, f"{active_cam_name}_l"}
+        puppet_sprite = self.puppet_camera_sprite()
+        if self.state.active_camera_num == 11 and puppet_sprite:
+            allowed.add(puppet_sprite)
         curr_sprites_frames = curr_scene_frames["sprites"]
         frames_data = {
             "update": {},
@@ -620,12 +643,23 @@ class GameSceneFrames:
 
             for name, anim_class in self.state.animatronics.items():
                 if anim_class.pos == self.state.active_camera_num:
-                    frames_data["update"][f"{active_cam_name}_{name}{"_l" if self.state.is_camera_light else ""}"] = {
-                        "type": "static"
-                    }
+                    sprite_name = (
+                        puppet_sprite
+                        if name == "puppet" and self.state.active_camera_num == 11
+                        else f"{active_cam_name}_{name}{"_l" if self.state.is_camera_light else ""}"
+                    )
+                    if sprite_name in ROOMS[curr_scene_frames["room"]]["sprites"]:
+                        frames_data["update"][sprite_name] = {
+                            "type": "static"
+                        }
                 else:
-                    if f"{active_cam_name}_{name}{"_l" if self.state.is_camera_light else ""}" in curr_sprites_frames:
-                        frames_data["delete"].append(f"{active_cam_name}_{name}{"_l" if self.state.is_camera_light else ""}")
+                    sprite_name = (
+                        puppet_sprite
+                        if name == "puppet" and self.state.active_camera_num == 11
+                        else f"{active_cam_name}_{name}{"_l" if self.state.is_camera_light else ""}"
+                    )
+                    if sprite_name in curr_sprites_frames:
+                        frames_data["delete"].append(sprite_name)
 
         return frames_data
 
@@ -658,6 +692,15 @@ class GameSceneFrames:
             frames_data["delete"].append("camera_not_found")
             frames_data["update"]["game_over_text"] = {
                 "type": "static",
+            }
+            frames_data["update"]["game_over_tip"] = {
+                "type": "generated",
+                "data": {
+                    "text": GAME_OVER_TIPS.get(
+                        self.state.screamer_anima_name,
+                        DEFAULT_GAME_OVER_TIP,
+                    )
+                },
             }
         else:
             self.game_over_noice_timer += 1

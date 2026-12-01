@@ -20,29 +20,21 @@ class GameState:
         self.state = "processing" # screamer_anima / end
         self.night_num = night_num
         self.screamer_anima_name = None
+        self.pending_screamer_name = None
         self.buttery = ButterySystem()
-        self.music_box = MusicBox(1)
+        self.music_box = MusicBox(night_num)
         self.time = TimeSystem()
-        if anim_intelligence:
+        self.is_custom_night = anim_intelligence is not None
+        self.night_config = NIGHTS.get(night_num, NIGHTS[1])
+        if self.is_custom_night:
             self.anim_data = anim_intelligence
         else:
-            self.anim_data = NIGHTS.get(night_num, NIGHTS[1])["anim"]
+            self.anim_data = self.night_config["anim"]
+        self.ai_schedule = None if self.is_custom_night else self.night_config.get("ai_changes", {})
+        self.applied_ai_changes = set()
 
         debug_log(self.anim_data)
 
-        self.locations = {}
-        self.animatronics = {
-            "new_bon": NewBon(self.anim_data.get("new_bon", {}).get("intelligence", 0), self.locations),
-            "new_fred": NewFred(self.anim_data.get("new_fred", {}).get("intelligence", 0), self.locations),
-            "new_bird": NewBird(self.anim_data.get("new_bird", {}).get("intelligence", 0), self.locations),
-            "old_bon": OldBon(self.anim_data.get("old_bon", {}).get("intelligence", 0), self.locations),
-            "old_fred": OldFred(self.anim_data.get("old_fred", {}).get("intelligence", 0), self.locations),
-            "old_bird": OldBird(self.anim_data.get("old_bird", {}).get("intelligence", 0), self.locations),
-            "old_foxy": OldFoxy(self.anim_data.get("old_foxy", {}).get("intelligence", 0), self.locations),
-            "mangle": Mangle(self.anim_data.get("mangle", {}).get("intelligence", 0), self.locations),
-            "bb": BB(self.anim_data.get("bb", {}).get("intelligence", 0), self.locations),
-            "puppet": Puppet(self.anim_data.get("puppet", {}).get("intelligence", 0), self.locations),
-        }
         self.office_pos = "l"
         self.is_camera_open = False
         self.is_camera_light = False
@@ -52,7 +44,26 @@ class GameState:
         self.is_6am_anim_finished = False
         self.is_mask = False
         self.is_removing_mask = False
+        self.wants_mask_after_tablet = False
+        self.is_winding_music_box = False
         self.light = None
+
+        self.locations = {}
+        self.animatronics = {
+            "new_bon": NewBon(self.anim_data.get("new_bon", {}).get("intelligence", 0), self),
+            "new_fred": NewFred(self.anim_data.get("new_fred", {}).get("intelligence", 0), self),
+            "new_bird": NewBird(self.anim_data.get("new_bird", {}).get("intelligence", 0), self),
+            "old_bon": OldBon(self.anim_data.get("old_bon", {}).get("intelligence", 0), self),
+            "old_fred": OldFred(self.anim_data.get("old_fred", {}).get("intelligence", 0), self),
+            "old_bird": OldBird(self.anim_data.get("old_bird", {}).get("intelligence", 0), self),
+            "old_foxy": OldFoxy(self.anim_data.get("old_foxy", {}).get("intelligence", 0), self),
+            "mangle": Mangle(self.anim_data.get("mangle", {}).get("intelligence", 0), self),
+            "bb": BB(self.anim_data.get("bb", {}).get("intelligence", 0), self),
+            "puppet": Puppet(self.anim_data.get("puppet", {}).get("intelligence", 0), self),
+        }
+        for name, animatronic in self.animatronics.items():
+            if animatronic.intelligence > 0:
+                animatronic.activate()
 
         self.is_mask_disabled = False
         self.is_tablet_disabled = False
@@ -69,8 +80,44 @@ class GameState:
         }
     
     def set_screamer_anima(self, name):
+        self.pending_screamer_name = None
         self.state = "screamer_anima"
         self.screamer_anima_name = name
+
+    def start_screamer(self, name):
+        if self.pending_screamer_name is not None or self.state != "processing":
+            return
+
+        self.pending_screamer_name = name
+        self.screamer_disabeling()
+        self.update_pending_screamer()
+
+    def update_pending_screamer(self):
+        if self.pending_screamer_name is None:
+            return
+
+        defenses_are_down = not (
+            self.is_mask
+            or self.is_removing_mask
+            or self.is_camera_open
+            or self.is_tablet_opening_anim
+        )
+        if defenses_are_down:
+            self.set_screamer_anima(self.pending_screamer_name)
+
+    def update_pending_mask(self):
+        if not self.wants_mask_after_tablet:
+            return
+
+        if self.state != "processing" or self.is_mask_disabled:
+            self.wants_mask_after_tablet = False
+            return
+
+        if self.is_camera_open or self.is_tablet_opening_anim or self.is_removing_mask:
+            return
+
+        self.wants_mask_after_tablet = False
+        self.set_mask()
     
     def set_office_pos(self, pos):
         if self.is_camera_open: return
@@ -91,12 +138,18 @@ class GameState:
     def set_mask(self):
         if self.is_mask_disabled: return
         if self.is_removing_mask: return
-        if self.is_camera_open or self.is_tablet_opening_anim: return
+        if self.is_camera_open: return
+        if self.is_tablet_opening_anim:
+            if not self.is_mask and self.tablet_anim_dir == "close":
+                self.wants_mask_after_tablet = True
+            return
         if self.state == "screamer_anima": return
 
         self.is_mask = not self.is_mask
         if self.is_mask and self.light:
             self.light = None
+        elif not self.is_mask:
+            self.is_removing_mask = True
 
     def set_camera(self):
         if self.is_mask or self.is_removing_mask: return
@@ -114,18 +167,17 @@ class GameState:
         if self.is_tablet_disabled: return
         if self.is_mask or self.is_removing_mask: return
 
-        self.is_tablet_opening_anim = not self.is_tablet_opening_anim
         if self.is_camera_open:
             self.tablet_anim_dir = "close"
+            self.is_camera_open = False
+            if self.is_camera_light:
+                self.is_camera_light = False
         else:
             self.tablet_anim_dir = "open"
 
-        if self.is_tablet_opening_anim and self.light:
+        self.is_tablet_opening_anim = True
+        if self.tablet_anim_dir == "open" and self.light:
             self.light = None
-
-        if self.is_camera_open:
-            self.is_camera_open = False
-            if self.is_camera_light: self.is_camera_light = False 
 
     def set_camera_light(self, is_on=True):
         if self.buttery.power <= 0: return
@@ -155,9 +207,13 @@ class GameState:
     def screamer_disabeling(self):
         self.is_mask_disabled = True
         self.is_tablet_disabled = True
+        self.wants_mask_after_tablet = False
+        if self.is_mask:
+            self.is_removing_mask = True
         self.is_mask = False
-        if self.is_camera_open:
+        if self.is_camera_open or self.is_tablet_opening_anim:
             self.is_camera_open = False
+            self.is_camera_light = False
             self.tablet_anim_dir = "close"
             self.is_tablet_opening_anim = True
 
