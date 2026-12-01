@@ -4,8 +4,8 @@ NIGHTS = {
     1: {
         "anim": {"puppet": {"intelligence": 1}},
         "ai_changes": {
-            1: {"new_bon": 2, "new_bird": 2},
-            2: {"new_fred": 2, "new_bon": 3, "new_bird": 2},
+            2: {"new_bon": 2, "new_bird": 2},
+            3: {"new_fred": 2, "new_bon": 3, "new_bird": 2},
         },
     },
     2: {
@@ -35,7 +35,7 @@ NIGHTS = {
                 "new_bird": 1,
                 "bb": 2,
                 "old_fred": 2,
-                "old_bon": 2,
+                "old_bon": 3,
                 "old_bird": 2,
                 "old_foxy": 3,
             },

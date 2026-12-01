@@ -32,7 +32,10 @@ class OldFoxy(Anim):
                     self.stun_until = time.monotonic() + random.uniform(500, 999) / 60
                 return
 
-        office_is_occupied = bool(self.locations.get(15, []))
+        office_is_occupied = any(
+            name not in {"bb", self.name}
+            for name in self.locations.get(15, [])
+        )
         if self.game_state.light != "centre" and not office_is_occupied:
             self.pressure += dt * (2.0 if self.game_state.is_mask else 1.0)
 
