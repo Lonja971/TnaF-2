@@ -190,6 +190,7 @@ class GameState:
     def set_camera_light(self, is_on=True):
         if self.buttery.power <= 0: return
         if self.state == "screamer_anima": return
+        if self.active_camera_num == 11: return
 
         if self.is_camera_open or self.is_tablet_opening_anim:
             self.is_camera_light = is_on
@@ -211,6 +212,9 @@ class GameState:
         elif isinstance(cam, int):
             if 13 > cam > 0:
                 self.active_camera_num = cam
+
+        if self.active_camera_num == 11 and self.is_camera_light:
+            self.is_camera_light = False
 
     def screamer_disabeling(self):
         self.is_mask_disabled = True
