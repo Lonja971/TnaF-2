@@ -46,14 +46,23 @@ class ScenesManager:
         self.input = InputManager()
         self.input.start()
 
-        while True:
-            self.current_scene.update()
-            self.current_scene.handle_input(self.input)
-            self.input.end_frame()
+        try:
+            while True:
+                # Keyboard events are consumed by pynput. Discard their copies
+                # from curses so typed characters cannot spill into the shell.
+                curses.flushinp()
+                self.input.begin_frame()
 
-            if self.current_scene.has_frame_changed():
-                self.current_scene.render(self.win)
-                self.win.refresh()
+                self.current_scene.update()
+                self.current_scene.handle_input(self.input)
+                self.input.end_frame()
 
-            time.sleep(0.0005)
-            curses.napms(16)
+                if self.current_scene.has_frame_changed():
+                    self.current_scene.render(self.win)
+                    self.win.refresh()
+
+                time.sleep(0.0005)
+                curses.napms(16)
+        finally:
+            self.input.stop()
+            curses.flushinp()

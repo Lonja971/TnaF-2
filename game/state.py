@@ -225,11 +225,14 @@ class GameState:
             config["curr_night"] = self.night_num + 1
         if self.night_num not in config["completed_nights"]:
             if self.night_num == 7:
-                is_everyone_20 = True
-                for anima in self.animatronics.values():
-                    if anima.intelligence < 20:
-                        is_everyone_20 = False
-                        break
+                configured_animatronics = [
+                    self.animatronics.get(name)
+                    for name in self.anim_data
+                ]
+                is_everyone_20 = bool(configured_animatronics) and all(
+                    anima is not None and anima.intelligence == 20
+                    for anima in configured_animatronics
+                )
                 if is_everyone_20:
                     config["completed_nights"].append(self.night_num)
 

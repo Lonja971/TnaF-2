@@ -48,7 +48,7 @@ class GameSceneFrames:
                 "game_buttery": {
                     "type": "generated",
                     "data": {
-                        "value": self.state.get_buttery_level()
+                        "value": int(self.state.get_buttery_level())
                     }
                 },
                 "game_timeblock": {
@@ -436,7 +436,7 @@ class GameSceneFrames:
                 "game_buttery": {
                     "type": "generated",
                     "data": {
-                        "value": self.state.get_buttery_level()
+                        "value": int(self.state.get_buttery_level())
                     }
                 },
                 "game_timeblock": {

@@ -100,10 +100,10 @@ class MainMenu(Scene):
             if selected_option < len(options) - 1:
                 selected_option += 1
 
-        if input.is_held(keyboard.Key.esc):
+        if input.was_pressed(keyboard.Key.esc):
             exit()
 
-        if input.is_held(keyboard.Key.enter) or input.is_held(keyboard.KeyCode.from_char("z")):
+        if input.was_pressed(keyboard.Key.enter) or input.was_pressed(keyboard.KeyCode.from_char("z")):
             action = self.options_action[selected_option]
             action()
 

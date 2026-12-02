@@ -154,7 +154,7 @@ class GameScene(Scene):
             ):
                 self.app.set_scene("menu")
 
-        if input.is_held(keyboard.Key.esc):
+        if input.was_pressed(keyboard.Key.esc):
             self.app.set_scene("menu")
 
         if input.was_pressed(keyboard.Key.left):
