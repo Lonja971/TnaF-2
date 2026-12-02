@@ -501,12 +501,6 @@ ROOMS = {
                 "y": 21,
                 "z": 3,
             },
-            "centre_light_13_old_foxy": {
-                "name": "game_centre_13_foxy",
-                "x": 106,
-                "y": 37,
-                "z": 4,
-            },
             "centre_light_13_new_bird": {
                 "name": "game_centre_13_new_bird",
                 "x": 110,
@@ -517,6 +511,12 @@ ROOMS = {
                 "name": "game_centre_13_new_fred",
                 "x": 110,
                 "y": 30,
+                "z": 4,
+            },
+            "centre_light_13_old_foxy": {
+                "name": "game_centre_13_foxy",
+                "x": 106,
+                "y": 37,
                 "z": 4,
             },
             "centre_light_13_mangle": {

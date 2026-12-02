@@ -88,6 +88,14 @@ class GameState:
         if self.pending_screamer_name is not None or self.state != "processing":
             return
 
+        for office_name in tuple(self.locations.get(15, ())):
+            if office_name == "bb":
+                continue
+
+            office_animatronic = self.animatronics.get(office_name)
+            if office_animatronic is not None:
+                office_animatronic.return_after_mask()
+
         self.pending_screamer_name = name
         self.screamer_disabeling()
         self.update_pending_screamer()
