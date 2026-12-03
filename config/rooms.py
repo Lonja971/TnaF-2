@@ -391,6 +391,12 @@ ROOMS = {
                 "z": 5,
                 "padding": {"x": 78, "y": 0}
             },
+            "blackout": {
+                "name": "blackout",
+                "x": "left",
+                "y": "top",
+                "z": 7
+            },
             "check_old_bird": {
                 "name": "check_old_bird",
                 "x": "right",
@@ -646,6 +652,12 @@ ROOMS = {
                 "y": "bottom",
                 "z": 5,
                 "padding": {"x": 70, "y": 0}
+            },
+            "blackout": {
+                "name": "blackout",
+                "x": "left",
+                "y": "top",
+                "z": 7
             },
             "screamer_new_bon": {
                 "name": "screamer_new_bon",

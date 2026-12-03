@@ -1006,6 +1006,72 @@ SPRITES = {
         "update_in": 0.02,
         "mode": "hold",
     },
+    "blackout": {
+        "type": "animation",
+        "frames": [
+            "game/transparent.txt",
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/transparent.txt",
+
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/transparent.txt",
+            "game/transparent.txt",
+
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/transparent.txt",
+
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/black_screen.txt",
+
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/black_screen.txt",
+
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+
+            "game/black_screen.txt",
+            "game/transparent.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt",
+            "game/black_screen.txt"
+        ],
+        "update_in": 0.1,
+        "mode": "hold",
+    },
     "6am_anima": {
         "type": "animation",
         "frames": [

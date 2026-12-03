@@ -8,19 +8,15 @@ class OldFoxy(Anim):
         self.pressure = 0.0
         self.flash_time = 0.0
         self.stun_until = 0.0
-        self.flash_required = max(1.0, 1.67 * min(game_state.night_num, 6))
+        self.flash_required = max(1.0, 1.45 * min(game_state.night_num, 6))
         super().__init__(intelligence, game_state)
 
     def try_move(self):
-        # Foxy's hallway movement opportunity uses his own rising pressure value.
         return random.randint(21, 25) - self.pressure <= min(self.intelligence, 17)
 
     def update(self, dt):
         if not self.is_active or self.pos == 20:
             return
-
-        #if self.game_state.light == "centre":
-        #    self.pressure = 0.0
 
         if self.pos == 13:
             if self.game_state.light == "centre":
