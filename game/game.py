@@ -40,6 +40,7 @@ class Game:
             return
 
         self.state.update_pending_mask()
+        self.state.update_camera_rules(dt)
 
         # Apply winding before Puppet checks whether it should keep emerging or retreat.
         self.state.music_box.update(self.state, dt)

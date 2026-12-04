@@ -19,6 +19,7 @@ class Anim:
         self.def_pos = anim_data["default_position"]
         self.reset_pos = anim_data.get("reset_position", self.def_pos)
         self.causes_office_blackout = anim_data.get("causes_office_blackout", False)
+        self.forces_camera_down = anim_data.get("forces_camera_down", False)
         self.path_graph = anim_data["path_graph"]
         self.pos = self.def_pos
         self.intelligence = self._clamp_intelligence(intelligence)
@@ -26,7 +27,7 @@ class Anim:
         self.is_attacking = False
         self.next_move_time = None
         self.office_attack_time = 0.0
-        self.office_camera_time = 0.0
+        self.office_camera_attack_pending = False
         self.mask_hold_time = 0.0
         self.phase = "idle"
 
@@ -103,7 +104,7 @@ class Anim:
         self.pos = new_pos
         self.locations.setdefault(new_pos, []).append(self.name)
         self.office_attack_time = 0.0
-        self.office_camera_time = 0.0
+        self.office_camera_attack_pending = False
         self.mask_hold_time = 0.0
         self.is_attacking = False
         self.phase = self.phase_for_position(new_pos)
@@ -128,16 +129,17 @@ class Anim:
         return max(0.75, 1.75 - 0.05 * (self.intelligence - 1))
 
     def office_camera_attack_window(self):
-        # In the original game, an office animatronic could tolerate the
-        # monitor only for a night-dependent amount of time.
-        return max(1.0, 20.0 - 2.0 * self.game_state.night_num)
+        return self.game_state.office_camera_attack_window()
 
     def update_office_attack(self, dt, attack_window=None):
         if self.game_state.is_camera_open:
-            self.office_camera_time += dt
-            if self.office_camera_time >= self.office_camera_attack_window():
+            if self.game_state.camera_open_elapsed >= self.office_camera_attack_window():
+                self.office_camera_attack_pending = True
                 self.is_attacking = True
-                self.change_pos(20)
+            return
+
+        if self.office_camera_attack_pending:
+            self.change_pos(20)
             return
 
         # The tablet opening/closing animation does not pause an attack while

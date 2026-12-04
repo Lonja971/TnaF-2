@@ -37,6 +37,8 @@ class GameState:
 
         self.office_pos = "l"
         self.is_camera_open = False
+        self.camera_open_elapsed = 0.0
+        self.office_camera_check_elapsed = 0.0
         self.is_camera_light = False
         self.is_tablet_opening_anim = False
         self.tablet_anim_dir = "open"
@@ -167,7 +169,14 @@ class GameState:
         if self.is_mask or self.is_removing_mask: return
         if self.state == "screamer_anima": return
 
-        self.is_camera_open = not self.is_camera_open
+        if self.is_camera_open:
+            self.close_camera_session()
+            self.is_camera_open = False
+            self.tablet_anim_dir = "close"
+            self.is_tablet_opening_anim = True
+        else:
+            self.is_camera_open = True
+            self.camera_open_elapsed = 0.0
 
         if not self.is_camera_open and self.is_camera_light:
             self.is_camera_light = False
@@ -175,12 +184,63 @@ class GameState:
         if self.is_camera_open and self.light:
             self.light = None
 
+    def office_camera_attack_window(self):
+        return max(1.0, 20.0 - 2.0 * self.night_num)
+
+    def close_camera_session(self):
+        if self.camera_open_elapsed >= self.office_camera_attack_window():
+            for name in self.locations.get(15, []):
+                if name == "bb":
+                    continue
+                animatronic = self.animatronics.get(name)
+                if animatronic is not None:
+                    animatronic.office_camera_attack_pending = True
+                    animatronic.is_attacking = True
+
+        self.camera_open_elapsed = 0.0
+
+    def force_camera_down(self):
+        if not self.is_camera_open:
+            return False
+
+        self.close_camera_session()
+        self.is_camera_open = False
+        self.is_camera_light = False
+        self.tablet_anim_dir = "close"
+        self.is_tablet_opening_anim = True
+        return True
+
+    def update_camera_rules(self, dt):
+        if self.is_camera_open:
+            self.camera_open_elapsed += dt
+        else:
+            self.camera_open_elapsed = 0.0
+
+        self.office_camera_check_elapsed += dt
+        while self.office_camera_check_elapsed >= 10.0:
+            self.office_camera_check_elapsed -= 10.0
+            if not self.is_camera_open:
+                continue
+
+            # Past the camera-use limit, blackout animatronics wait for the
+            # player to lower the monitor and attack without the normal phase.
+            if self.camera_open_elapsed >= self.office_camera_attack_window():
+                continue
+
+            if any(
+                self.animatronics[name].forces_camera_down
+                for name in self.locations.get(15, [])
+                if name in self.animatronics
+            ):
+                self.force_camera_down()
+
     def start_opening_tablet(self):
         if self.is_tablet_disabled: return
         if self.is_mask or self.is_removing_mask: return
 
         if self.is_camera_open:
             self.tablet_anim_dir = "close"
+            self.close_camera_session()
             self.is_camera_open = False
             if self.is_camera_light:
                 self.is_camera_light = False

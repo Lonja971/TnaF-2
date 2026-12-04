@@ -3,6 +3,7 @@ ANIMATRONICS = {
         "default_position": 9,
         "reset_position": 9,
         "causes_office_blackout": True,
+        "forces_camera_down": False,
         "path_graph": {
             9: [3],
             3: [4],
@@ -16,6 +17,7 @@ ANIMATRONICS = {
         "default_position": 9,
         "reset_position": 9,
         "causes_office_blackout": True,
+        "forces_camera_down": True,
         "path_graph": {
             9: [10],
             10: [13],
@@ -27,6 +29,7 @@ ANIMATRONICS = {
         "default_position": 9,
         "reset_position": 9,
         "causes_office_blackout": False,
+        "forces_camera_down": False,
         "path_graph": {
             9: [7],
             7: [4],
@@ -41,6 +44,7 @@ ANIMATRONICS = {
         "default_position": 8,
         "reset_position": 7,
         "causes_office_blackout": True,
+        "forces_camera_down": True,
         "path_graph": {
             8: [7],
             7: [13],
@@ -54,6 +58,7 @@ ANIMATRONICS = {
         "default_position": 8,
         "reset_position": 8,
         "causes_office_blackout": True,
+        "forces_camera_down": True,
         "path_graph": {
             8: [7],
             7: [3],
@@ -65,6 +70,7 @@ ANIMATRONICS = {
         "default_position": 8,
         "reset_position": 4,
         "causes_office_blackout": True,
+        "forces_camera_down": True,
         "path_graph": {
             8: [4],
             4: [2],
@@ -77,6 +83,7 @@ ANIMATRONICS = {
         "default_position": 18,
         "reset_position": 18,
         "causes_office_blackout": False,
+        "forces_camera_down": False,
         "path_graph": {
             18: [8],
             8: [13],
@@ -87,6 +94,7 @@ ANIMATRONICS = {
         "default_position": 12,
         "reset_position": 7,
         "causes_office_blackout": False,
+        "forces_camera_down": False,
         "path_graph": {
             12: [11],
             11: [10],
@@ -104,6 +112,7 @@ ANIMATRONICS = {
         "default_position": 10,
         "reset_position": 10,
         "causes_office_blackout": False,
+        "forces_camera_down": False,
         "path_graph": {
             10: [7],
             7: [4],
@@ -117,6 +126,7 @@ ANIMATRONICS = {
     "puppet": {
         "default_position": 11,
         "causes_office_blackout": False,
+        "forces_camera_down": False,
         "path_graph": {
             11: [7],
             7: [13],
