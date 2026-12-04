@@ -492,6 +492,9 @@ class GameSceneFrames:
             }
         }
 
+        anim_state.pop("camera_loading", None)
+        frames["sprites"]["camera_loading"] = self.camera_loading_animation()
+
         if self.state.active_camera_num == 11:
             frames["music_box_power"] = {
                 "type": "generated",
@@ -553,6 +556,19 @@ class GameSceneFrames:
         self.state.is_tablet_opening_anim = False
 
         return frames
+
+    @staticmethod
+    def camera_loading_animation():
+        return {
+            "type": "animation",
+            "update_in": SPRITES["camera_loading"]["update_in"],
+            "frames_num": len(SPRITES["camera_loading"]["frames"]),
+            "mode": "remove",
+            "data": {
+                "curr_frame": 0,
+                "last_update": time.time()
+            }
+        }
     
     def update_camera_frames(self, curr_scene_frames, anim_state):
         active_cam_name = f"cam_{self.state.active_camera_num}"
@@ -565,6 +581,33 @@ class GameSceneFrames:
             "update": {},
             "delete": []
         }
+
+        camera_changed = (
+            curr_sprites_frames["camera_map"]["data"]["active_cam"]
+            != self.state.active_camera_num
+        )
+        camera_loading_needed = camera_changed
+
+        if not camera_changed:
+            for name, anim_class in self.state.animatronics.items():
+                if anim_class.pos == self.state.active_camera_num:
+                    continue
+
+                if name == "puppet" and self.state.active_camera_num == 11:
+                    previous_sprites = {puppet_sprite} if puppet_sprite else set()
+                else:
+                    previous_sprites = {
+                        f"{active_cam_name}_{name}",
+                        f"{active_cam_name}_{name}_l",
+                    }
+
+                if previous_sprites.intersection(curr_sprites_frames):
+                    camera_loading_needed = True
+                    break
+
+        if camera_loading_needed:
+            anim_state.pop("camera_loading", None)
+            frames_data["update"]["camera_loading"] = self.camera_loading_animation()
 
         if self.state.active_camera_num == 11:
             if "music_box_power" not in curr_sprites_frames:
@@ -599,7 +642,7 @@ class GameSceneFrames:
         if self.state.music_box.power >= 20 and "danger_squard" in curr_sprites_frames:
             frames_data["delete"].append("danger_squard")
 
-        if curr_sprites_frames["camera_map"]["data"]["active_cam"] != self.state.active_camera_num:
+        if camera_changed:
             frames_data["update"]["camera_map"] = {
                 "type": "generated",
                     "data": {

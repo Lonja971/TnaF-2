@@ -675,6 +675,15 @@ SPRITES = {
         "update_in": 0.04,
         "mode": "loop",
     },
+    "camera_loading": {
+        "type": "animation",
+        "frames": [
+            "game/cameras/not_found/4.txt",
+            "game/cameras/not_found/5.txt",
+        ],
+        "update_in": 0.02,
+        "mode": "loop",
+    },
     "danger_squard": {
         "type": "animation",
         "frames": [

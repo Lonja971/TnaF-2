@@ -778,6 +778,12 @@ ROOMS = {
                 "y": "top",
                 "z": 3,
             },
+            "camera_loading": {
+                "name": "camera_loading",
+                "x": "left",
+                "y": "top",
+                "z": 9.8,
+            },
             "cam_1": {
                 "name": "cam_1",
                 "x": "left",
