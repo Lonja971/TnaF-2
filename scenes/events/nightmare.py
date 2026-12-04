@@ -62,7 +62,7 @@ class Nightmare(Scene):
         self.timer = self.timer + 1
         if self.timer >= 550 and not self.is_black:
             self.curr_frame_data["sprites"]["background_black"] = {"type": "generated"}
-            self.curr_frame_data["sprites"]["its_me"] = {"type": "generated", "data": { "text": "Its me" }}
+            self.curr_frame_data["sprites"]["its_me"] = {"type": "generated", "data": {"text": "Its me" if self.night_num == 4 else "Err"}}
             self.is_black = True
         elif self.timer == 540:
             self.curr_frame_data["sprites"]["glitch"] = {
