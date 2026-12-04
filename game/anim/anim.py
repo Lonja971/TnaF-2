@@ -27,7 +27,6 @@ class Anim:
         self.is_attacking = False
         self.next_move_time = None
         self.office_attack_time = 0.0
-        self.office_camera_attack_pending = False
         self.mask_hold_time = 0.0
         self.phase = "idle"
 
@@ -104,7 +103,6 @@ class Anim:
         self.pos = new_pos
         self.locations.setdefault(new_pos, []).append(self.name)
         self.office_attack_time = 0.0
-        self.office_camera_attack_pending = False
         self.mask_hold_time = 0.0
         self.is_attacking = False
         self.phase = self.phase_for_position(new_pos)
@@ -128,30 +126,27 @@ class Anim:
         # The harder the AI, the shorter the guard's reaction window.
         return max(0.75, 1.75 - 0.05 * (self.intelligence - 1))
 
-    def office_camera_attack_window(self):
-        return self.game_state.office_camera_attack_window()
-
     def update_office_attack(self, dt, attack_window=None):
-        if self.game_state.is_camera_open:
-            if self.game_state.camera_open_elapsed >= self.office_camera_attack_window():
-                self.office_camera_attack_pending = True
-                self.is_attacking = True
-            return
-
-        if self.office_camera_attack_pending:
-            self.change_pos(20)
-            return
-
-        # The tablet opening/closing animation does not pause an attack while
-        # the camera itself is still down.
+        # Build attack pressure while in the office without leaving it yet.
         self.office_attack_time += dt
         if self.office_attack_time >= (
             self.office_attack_window() if attack_window is None else attack_window
         ):
             self.is_attacking = True
-            self.change_pos(20)
 
-    def update_office(self, dt):
+    def update_office_departure(self):
+        if self.next_move_time is None:
+            self.schedule_next_move()
+            return
+        if time.monotonic() < self.next_move_time:
+            return
+
+        if self.is_attacking:
+            self.change_pos(20)
+        else:
+            self.return_after_mask()
+
+    def update_office(self, dt, attack_window=None):
         if self.game_state.is_mask:
             self.mask_hold_time += dt
             if self.mask_hold_time >= self.MASK_REPEL_TIME:
@@ -159,7 +154,8 @@ class Anim:
             return
 
         self.mask_hold_time = 0.0
-        self.update_office_attack(dt)
+        self.update_office_attack(dt, attack_window)
+        self.update_office_departure()
 
     def update_vent(self, dt):
         if not self.game_state.is_mask:

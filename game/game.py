@@ -36,6 +36,7 @@ class Game:
             return
 
         if self.state.pending_screamer_name is not None:
+            self.state.update_camera_rules(dt)
             self.state.update_pending_screamer()
             return
 

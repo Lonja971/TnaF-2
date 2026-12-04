@@ -137,6 +137,10 @@ class GameState:
     def set_light(self, side, is_on=True):
         if self.buttery.power <= 0: return
         if self.is_mask: return
+        if self.is_removing_mask: return
+        if self.is_camera_open: return
+        if self.is_tablet_opening_anim: return
+
 
         if self.light != side and is_on:
             self.light = side
@@ -188,15 +192,6 @@ class GameState:
         return max(1.0, 20.0 - 2.0 * self.night_num)
 
     def close_camera_session(self):
-        if self.camera_open_elapsed >= self.office_camera_attack_window():
-            for name in self.locations.get(15, []):
-                if name == "bb":
-                    continue
-                animatronic = self.animatronics.get(name)
-                if animatronic is not None:
-                    animatronic.office_camera_attack_pending = True
-                    animatronic.is_attacking = True
-
         self.camera_open_elapsed = 0.0
 
     def force_camera_down(self):
@@ -213,6 +208,12 @@ class GameState:
     def update_camera_rules(self, dt):
         if self.is_camera_open:
             self.camera_open_elapsed += dt
+            if (
+                self.pending_screamer_name is not None
+                and self.camera_open_elapsed >= self.office_camera_attack_window()
+            ):
+                self.force_camera_down()
+                return
         else:
             self.camera_open_elapsed = 0.0
 
@@ -222,8 +223,8 @@ class GameState:
             if not self.is_camera_open:
                 continue
 
-            # Past the camera-use limit, blackout animatronics wait for the
-            # player to lower the monitor and attack without the normal phase.
+            # At the camera-use limit, a pending attack handles forced closure
+            # above; this periodic check only handles ordinary camera pressure.
             if self.camera_open_elapsed >= self.office_camera_attack_window():
                 continue
 

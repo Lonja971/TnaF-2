@@ -1333,12 +1333,75 @@ ROOMS = {
                 "y": "top",
                 "z": 6
             },
+            "nightmare_poppet_0": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": -50, "y": 0}
+            },
+            "nightmare_poppet_1": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": -40, "y": 0}
+            },
+            "nightmare_poppet_2": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": -30, "y": 0}
+            },
+            "nightmare_poppet_3": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": -20, "y": 0}
+            },
+            "nightmare_poppet_4": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": -10, "y": 0}
+            },
             "nightmare_poppet": {
                 "name": "nightmare_poppet",
                 "x": "right",
                 "y": "top",
                 "z": 3,
                 "padding": {"x": 0, "y": 0}
+            },
+            "nightmare_poppet_6": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": 10, "y": 0}
+            },
+            "nightmare_poppet_7": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": 20, "y": 0}
+            },
+            "nightmare_poppet_8": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": 30, "y": 0}
+            },
+            "nightmare_poppet_9": {
+                "name": "nightmare_poppet",
+                "x": "right",
+                "y": "top",
+                "z": 3,
+                "padding": {"x": 40, "y": 0}
             },
             "nightmare_golden_6": {
                 "name": "nightmare_golden",
