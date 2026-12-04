@@ -18,6 +18,7 @@ class Anim:
         anim_data = ANIMATRONICS[self.name]
         self.def_pos = anim_data["default_position"]
         self.reset_pos = anim_data.get("reset_position", self.def_pos)
+        self.causes_office_blackout = anim_data.get("causes_office_blackout", False)
         self.path_graph = anim_data["path_graph"]
         self.pos = self.def_pos
         self.intelligence = self._clamp_intelligence(intelligence)

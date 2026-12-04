@@ -37,6 +37,13 @@ class GameSceneFrames:
             return occupant_sprite
         return base_name
 
+    def office_has_blackout_animatronic(self):
+        return any(
+            self.state.animatronics[name].causes_office_blackout
+            for name in self.state.locations.get(15, [])
+            if name in self.state.animatronics
+        )
+
     def office_frames(self, curr_scene_frames, anim_state):
         fan_name = ROOMS[f"game_office_{"l" if self.state.office_pos == "l" else "r"}"]["sprites"]["office_fan_anima"]["name"]
         mask_name_on = "mask_anima_on"
@@ -183,16 +190,17 @@ class GameSceneFrames:
                             "last_update": anim_state.get(f"check_{name}", {}).get("last_update", time.time())
                         }
                     }
-            frames["sprites"]["blackout"] = {
-                "type": "animation",
-                "update_in": SPRITES["blackout"]["update_in"],
-                "frames_num": len(SPRITES["blackout"]["frames"]),
-                "mode": SPRITES["blackout"]["mode"],
-                "data": {
-                    "curr_frame": anim_state.get(f"blackout", {}).get("curr_frame", 0),
-                    "last_update": anim_state.get(f"blackout", {}).get("last_update", time.time())
+            if self.office_has_blackout_animatronic():
+                frames["sprites"]["blackout"] = {
+                    "type": "animation",
+                    "update_in": SPRITES["blackout"]["update_in"],
+                    "frames_num": len(SPRITES["blackout"]["frames"]),
+                    "mode": SPRITES["blackout"]["mode"],
+                    "data": {
+                        "curr_frame": anim_state.get("blackout", {}).get("curr_frame", 0),
+                        "last_update": anim_state.get("blackout", {}).get("last_update", time.time())
+                    }
                 }
-            }
 
         return frames
     
@@ -287,18 +295,6 @@ class GameSceneFrames:
                             "last_update": anim_state.get(f"check_{name}", {}).get("last_update", time.time())
                         }
                     }
-                if "blackout" not in curr_scene_frames:
-                    frames_data["update"]["blackout"] = {
-                        "type": "animation",
-                        "update_in": SPRITES["blackout"]["update_in"],
-                        "frames_num": len(SPRITES["blackout"]["frames"]),
-                        "mode": SPRITES[f"blackout"]["mode"],
-                        "data": {
-                            "curr_frame": anim_state.get("blackout", {}).get("curr_frame", 0),
-                            "last_update": anim_state.get("blackout", {}).get("last_update", time.time())
-                        }
-                    }
-
             allowed_checks = {f"check_{n}" for n in self.state.locations[15]}
             for key in list(curr_sprites_frames.keys()):
                 if key.startswith("check_") and key not in allowed_checks:
@@ -307,8 +303,21 @@ class GameSceneFrames:
             for key in list(curr_sprites_frames.keys()):
                 if key.startswith("check_"):
                     frames_data["delete"].append(key)
-            if ("blackout" in curr_sprites_frames):
-                frames_data["delete"].append("blackout")
+
+        if self.office_has_blackout_animatronic():
+            if "blackout" not in curr_sprites_frames:
+                frames_data["update"]["blackout"] = {
+                    "type": "animation",
+                    "update_in": SPRITES["blackout"]["update_in"],
+                    "frames_num": len(SPRITES["blackout"]["frames"]),
+                    "mode": SPRITES["blackout"]["mode"],
+                    "data": {
+                        "curr_frame": anim_state.get("blackout", {}).get("curr_frame", 0),
+                        "last_update": anim_state.get("blackout", {}).get("last_update", time.time())
+                    }
+                }
+        elif "blackout" in curr_sprites_frames:
+            frames_data["delete"].append("blackout")
 
         if curr_sprites_frames["game_buttery"]["data"]["value"] != int(self.state.get_buttery_level()):
             frames_data["update"]["game_buttery"] = {

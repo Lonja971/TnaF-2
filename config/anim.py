@@ -2,6 +2,7 @@ ANIMATRONICS = {
     "new_bon": {
         "default_position": 9,
         "reset_position": 9,
+        "causes_office_blackout": True,
         "path_graph": {
             9: [3],
             3: [4],
@@ -14,6 +15,7 @@ ANIMATRONICS = {
     "new_fred": {
         "default_position": 9,
         "reset_position": 9,
+        "causes_office_blackout": True,
         "path_graph": {
             9: [10],
             10: [13],
@@ -24,6 +26,7 @@ ANIMATRONICS = {
     "new_bird": {
         "default_position": 9,
         "reset_position": 9,
+        "causes_office_blackout": False,
         "path_graph": {
             9: [7],
             7: [4],
@@ -37,6 +40,7 @@ ANIMATRONICS = {
     "old_bon": {
         "default_position": 8,
         "reset_position": 7,
+        "causes_office_blackout": True,
         "path_graph": {
             8: [7],
             7: [13],
@@ -49,6 +53,7 @@ ANIMATRONICS = {
     "old_fred": {
         "default_position": 8,
         "reset_position": 8,
+        "causes_office_blackout": True,
         "path_graph": {
             8: [7],
             7: [3],
@@ -59,6 +64,7 @@ ANIMATRONICS = {
     "old_bird": {
         "default_position": 8,
         "reset_position": 4,
+        "causes_office_blackout": True,
         "path_graph": {
             8: [4],
             4: [2],
@@ -70,6 +76,7 @@ ANIMATRONICS = {
     "old_foxy": {
         "default_position": 18,
         "reset_position": 18,
+        "causes_office_blackout": False,
         "path_graph": {
             18: [8],
             8: [13],
@@ -79,6 +86,7 @@ ANIMATRONICS = {
     "mangle": {
         "default_position": 12,
         "reset_position": 7,
+        "causes_office_blackout": False,
         "path_graph": {
             12: [11],
             11: [10],
@@ -95,6 +103,7 @@ ANIMATRONICS = {
     "bb": {
         "default_position": 10,
         "reset_position": 10,
+        "causes_office_blackout": False,
         "path_graph": {
             10: [7],
             7: [4],
@@ -107,6 +116,7 @@ ANIMATRONICS = {
     },
     "puppet": {
         "default_position": 11,
+        "causes_office_blackout": False,
         "path_graph": {
             11: [7],
             7: [13],

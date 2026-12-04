@@ -266,9 +266,10 @@ ROOMS = {
             },
             "centre_light_13_old_foxy": {
                 "name": "game_centre_13_foxy",
-                "x": 158,
+                #"x": 158,
+                "x": 138,
                 "y": 37,
-                "z": 4,
+                "z": 5,
             },
             "centre_light_13_mangle": {
                 "name": "game_centre_13_mangle",
@@ -521,9 +522,10 @@ ROOMS = {
             },
             "centre_light_13_old_foxy": {
                 "name": "game_centre_13_foxy",
-                "x": 106,
+                #"x": 106,
+                "x": 86,
                 "y": 37,
-                "z": 4,
+                "z": 5,
             },
             "centre_light_13_mangle": {
                 "name": "game_centre_13_mangle",

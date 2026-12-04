@@ -138,6 +138,10 @@ class GameState:
 
         if self.light != side and is_on:
             self.light = side
+            if side == "centre":
+                old_foxy = self.animatronics.get("old_foxy")
+                if old_foxy is not None:
+                    old_foxy.on_hall_flash()
             return
         
         if self.light == side and not is_on:
