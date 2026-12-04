@@ -151,6 +151,7 @@ class GameScene(Scene):
                 or input.was_pressed(keyboard.KeyCode.from_char('\n'))
                 or input.was_pressed(keyboard.KeyCode.from_char('z'))
                 or input.was_pressed(keyboard.KeyCode.from_char('x'))
+                or input.was_pressed(keyboard.KeyCode.from_char('c'))
             ):
                 self.app.set_scene("menu")
 

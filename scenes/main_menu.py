@@ -9,6 +9,9 @@ class MainMenu(Scene):
     def __init__(self, app, save_state, params):
         super().__init__(app)
         self.save_state = save_state
+        self.is_confirming_new_game = False
+        self.confirmation_selection = 1
+        self.saved_menu_options = None
         self.stars_count = 0
         self.check_stars_count()
         self.options_action = [
@@ -78,6 +81,10 @@ class MainMenu(Scene):
 
     def on_enter(self):
         self.save_state.update()
+        self.is_confirming_new_game = False
+        self.confirmation_selection = 1
+        self.saved_menu_options = None
+        self.curr_frame_data["sprites"].pop("new_game_confirmation", None)
         self.options_action = [
             lambda: check_night_start_events(self.app, self.save_state.data["curr_night"], self.save_state),
         ]
@@ -86,6 +93,10 @@ class MainMenu(Scene):
         self.add_extra_options()
 
     def handle_input(self, input):
+        if self.is_confirming_new_game:
+            self.handle_new_game_confirmation_input(input)
+            return
+
         menu_element = self.curr_frame_data["sprites"]["main_menu_options"]
         data = menu_element["data"]
 
@@ -108,6 +119,55 @@ class MainMenu(Scene):
             action()
 
         data["selected"] = selected_option
+
+    def handle_new_game_confirmation_input(self, input):
+        selection_changed = False
+
+        if input.was_pressed(keyboard.Key.up) or input.was_pressed(keyboard.Key.left):
+            selection_changed = self.confirmation_selection != 0
+            self.confirmation_selection = 0
+        elif input.was_pressed(keyboard.Key.down) or input.was_pressed(keyboard.Key.right):
+            selection_changed = self.confirmation_selection != 1
+            self.confirmation_selection = 1
+
+        if input.was_pressed(keyboard.Key.esc):
+            self.cancel_new_game_confirmation()
+            return
+
+        if input.was_pressed(keyboard.Key.enter) or input.was_pressed(keyboard.KeyCode.from_char("z")):
+            if self.confirmation_selection == 0:
+                self.is_confirming_new_game = False
+                self.curr_frame_data["sprites"].pop("new_game_confirmation", None)
+                self.saved_menu_options = None
+                new_game(self.app, self.save_state.update)
+            else:
+                self.cancel_new_game_confirmation()
+            return
+
+        if selection_changed:
+            self.update_new_game_confirmation()
+
+    def start_new_game_confirmation(self):
+        self.is_confirming_new_game = True
+        self.confirmation_selection = 1
+        self.saved_menu_options = self.curr_frame_data["sprites"].pop("main_menu_options", None)
+        self.update_new_game_confirmation()
+
+    def update_new_game_confirmation(self):
+        choice = "[ YES ]       NO" if self.confirmation_selection == 0 else "YES       [ NO ]"
+        self.curr_frame_data["sprites"]["new_game_confirmation"] = {
+            "type": "generated",
+            "data": {
+                "text": f"RESET ALL PROGRESS?/nARE YOU SURE?/n{choice}/nARROWS: SELECT/nENTER: CONFIRM/nESC: CANCEL"
+            }
+        }
+
+    def cancel_new_game_confirmation(self):
+        self.is_confirming_new_game = False
+        self.curr_frame_data["sprites"].pop("new_game_confirmation", None)
+        if self.saved_menu_options is not None:
+            self.curr_frame_data["sprites"]["main_menu_options"] = self.saved_menu_options
+        self.saved_menu_options = None
 
     def check_stars_count(self):
         comp_nights =  self.save_state.data["completed_nights"]
@@ -150,7 +210,7 @@ class MainMenu(Scene):
             
 
         self.curr_frame_data["sprites"]["main_menu_options"]["data"]["options"].append("New  game")
-        self.options_action.append(lambda: new_game(self.app, self.save_state.update))
+        self.options_action.append(self.start_new_game_confirmation)
         self.curr_frame_data["sprites"]["main_menu_options"]["data"]["options"].append("Instructions")
         self.options_action.append(lambda: self.app.set_scene("instruction"))
         self.curr_frame_data["sprites"]["main_menu_options"]["data"]["options"].append("Quit")

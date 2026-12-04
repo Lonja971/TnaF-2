@@ -25,6 +25,12 @@ ROOMS = {
                 "z": 6,
                 "padding": {"x":6, "y":4}
             },
+            "new_game_confirmation": {
+                "name": "ascii_text",
+                "x": "centre",
+                "y": "centre",
+                "z": 10
+            },
             "menu_anim_bg": {
                 "name": "menu_anim_bg",
                 "z": 2,
@@ -1188,7 +1194,7 @@ ROOMS = {
                 "name": "cam_11_mangle",
                 "x": "right",
                 "y": "top",
-                "z": 3,
+                "z": 4,
             },
             "cam_11_puppet1": {
                 "name": "cam_11_puppet1",
