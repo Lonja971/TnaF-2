@@ -147,6 +147,10 @@ class Anim:
             self.return_after_mask()
 
     def update_office(self, dt, attack_window=None):
+        # Office pressure keeps building while the player uses either defense.
+        # A mask can still repel the animatronic if held long enough below.
+        self.update_office_attack(dt, attack_window)
+
         if self.game_state.is_mask:
             self.mask_hold_time += dt
             if self.mask_hold_time >= self.MASK_REPEL_TIME:
@@ -154,7 +158,6 @@ class Anim:
             return
 
         self.mask_hold_time = 0.0
-        self.update_office_attack(dt, attack_window)
         self.update_office_departure()
 
     def update_vent(self, dt):
