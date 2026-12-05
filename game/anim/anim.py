@@ -26,7 +26,7 @@ class Anim:
         self.is_active = False
         self.is_attacking = False
         self.next_move_time = None
-        self.office_attack_time = 0.0
+        self.office_check_time_remaining = 0.0
         self.mask_hold_time = 0.0
         self.phase = "idle"
 
@@ -102,7 +102,11 @@ class Anim:
 
         self.pos = new_pos
         self.locations.setdefault(new_pos, []).append(self.name)
-        self.office_attack_time = 0.0
+        self.office_check_time_remaining = (
+            self.office_attack_window()
+            if new_pos == 15 and self.name != "bb"
+            else 0.0
+        )
         self.mask_hold_time = 0.0
         self.is_attacking = False
         self.phase = self.phase_for_position(new_pos)
@@ -126,13 +130,14 @@ class Anim:
         # The harder the AI, the shorter the guard's reaction window.
         return max(0.75, 1.75 - 0.05 * (self.intelligence - 1))
 
-    def update_office_attack(self, dt, attack_window=None):
-        # Build attack pressure while in the office without leaving it yet.
-        self.office_attack_time += dt
-        if self.office_attack_time >= (
-            self.office_attack_window() if attack_window is None else attack_window
-        ):
-            self.is_attacking = True
+    def update_office_attack(self, dt):
+        # The guard sees the mask as soon as the player starts putting it on.
+        if not self.game_state.is_mask:
+            self.office_check_time_remaining = max(
+                0.0, self.office_check_time_remaining - dt
+            )
+        self.is_attacking = self.office_check_time_remaining <= 0.0
+        debug_log(self.office_check_time_remaining)
 
     def update_office_departure(self):
         if self.next_move_time is None:
@@ -146,19 +151,26 @@ class Anim:
         else:
             self.return_after_mask()
 
-    def update_office(self, dt, attack_window=None):
-        # Office pressure keeps building while the player uses either defense.
-        # A mask can still repel the animatronic if held long enough below.
-        self.update_office_attack(dt, attack_window)
+    def update_office(self, dt):
+        self.update_office_attack(dt)
 
-        if self.game_state.is_mask:
+        mask_is_on = self.game_state.is_mask
+        if mask_is_on:
             self.mask_hold_time += dt
-            if self.mask_hold_time >= self.MASK_REPEL_TIME:
-                self.return_after_mask()
-            return
+        else:
+            self.mask_hold_time = 0.0
 
-        self.mask_hold_time = 0.0
+        # Resolve the office stay deadline before allowing the mask to repel.
         self.update_office_departure()
+
+        # A mask can repel only while the animatronic is still checking the guard.
+        if (
+            self.pos == 15
+            and not self.is_attacking
+            and mask_is_on
+            and self.mask_hold_time >= self.MASK_REPEL_TIME
+        ):
+            self.return_after_mask()
 
     def update_vent(self, dt):
         if not self.game_state.is_mask:

@@ -140,6 +140,7 @@ class GameState:
         if self.is_removing_mask: return
         if self.is_camera_open: return
         if self.is_tablet_opening_anim: return
+        if self.state == "screamer_anima": return
 
 
         if self.light != side and is_on:
@@ -168,8 +169,6 @@ class GameState:
             self.light = None
         elif not self.is_mask:
             self.is_removing_mask = True
-
-        debug_log(self.is_mask)
 
     def set_camera(self):
         if self.is_mask or self.is_removing_mask: return

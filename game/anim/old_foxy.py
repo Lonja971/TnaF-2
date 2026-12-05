@@ -24,6 +24,9 @@ class OldFoxy(Anim):
     def try_move(self):
         return random.randint(21, 25) - self.pressure <= min(self.intelligence, 17)
 
+    def office_attack_window(self):
+        return 0.75
+
     def change_pos(self, new_pos):
         old_pos = self.pos
         super().change_pos(new_pos)
@@ -87,9 +90,7 @@ class OldFoxy(Anim):
             return
 
         if self.pos == 15:
-            # The mask does not fool Foxy; only hallway light can repel him.
-            self.update_office_attack(dt, attack_window=0.75)
-            self.update_office_departure()
+            self.update_office(dt)
             return
 
         if self.next_move_time is None:
