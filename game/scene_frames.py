@@ -817,7 +817,7 @@ class GameSceneFrames:
                     frames_data["update"] = self.am6_frames()
                     self.last_scene = "6am"
 
-                if anim_state.get("6am_anima", {}).get("curr_frame", 0) >= 42:
+                if anim_state.get("6am_anima", {}).get("curr_frame", 0) >= 63:
                     self.state.is_6am_anim_finished = True
 
             else:
