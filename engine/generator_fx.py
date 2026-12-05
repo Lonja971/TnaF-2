@@ -27,7 +27,6 @@ def generate_black_background(element_data):
 
 
 def generate_stars(element_data):
-    debug_log(element_data)
     number = element_data["data"]["count"]
 
     star = """

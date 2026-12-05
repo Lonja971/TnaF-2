@@ -455,7 +455,6 @@ class GameSceneFrames:
             last_frame = curr_sprites_frames[f"screamer_{self.state.screamer_anima_name}"]["data"]["curr_frame"]
             if last_frame + 1 >= curr_sprites_frames[f"screamer_{self.state.screamer_anima_name}"]["frames_num"]:
                 self.state.state = "end"
-                debug_log("REALY_GAME_OVER")
 
         return frames_data
     

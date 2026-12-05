@@ -24,7 +24,6 @@ CAMERA_KEYBINDS = {
 class GameScene(Scene):
     def __init__(self, app, save_state, params, anim_intelligence = None):
         super().__init__(app)
-        debug_log(params)
         self.game = Game(
             params["night_num"],
             params.get("anim", anim_intelligence)

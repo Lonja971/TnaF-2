@@ -33,8 +33,6 @@ class GameState:
         self.ai_schedule = None if self.is_custom_night else self.night_config.get("ai_changes", {})
         self.applied_ai_changes = set()
 
-        debug_log(self.anim_data)
-
         self.office_pos = "l"
         self.is_camera_open = False
         self.camera_open_elapsed = 0.0

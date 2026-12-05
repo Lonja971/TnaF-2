@@ -111,7 +111,6 @@ class Anim:
         self.is_attacking = False
         self.phase = self.phase_for_position(new_pos)
         self.schedule_next_move()
-        debug_log(f"{self.name} moved from {old_pos} to {new_pos}")
 
     def phase_for_position(self, position):
         return "office" if position == 15 else "moving"
@@ -137,7 +136,6 @@ class Anim:
                 0.0, self.office_check_time_remaining - dt
             )
         self.is_attacking = self.office_check_time_remaining <= 0.0
-        debug_log(self.office_check_time_remaining)
 
     def update_office_departure(self):
         if self.next_move_time is None:
