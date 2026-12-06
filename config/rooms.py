@@ -254,8 +254,8 @@ ROOMS = {
             },
             "centre_light": {
                 "name": "game_centre_light",
-                "x": 0,
-                "y": 0,
+                "x": 122,
+                "y": 21,
                 "z": 3,
             },
             "centre_light_13_new_bird": {
